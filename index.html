@@ -157,9 +157,12 @@ button.danger{background:#fff;color:#8b1111;border-color:#c99}
     <div class="actions">
       <button type="button" id="saveHistory">Simpan nota ke riwayat</button>
     </div>
-    <section style="margin-top:16px;border-top:1px solid #ddd;padding-top:14px">
-      <h3 style="font-size:16px;margin:0 0 8px">Riwayat nota</h3>
-      <p class="small">Nota yang disimpan di sini bisa dibuka kembali atau dihapus. Riwayat tersimpan di browser perangkat ini.</p>
+    <div class="actions">
+      <button type="button" class="secondary" id="toggleQuoteHistory">Lihat riwayat surat penawaran</button>
+    </div>
+    <section id="quoteHistoryPanel" hidden style="margin-top:16px;border-top:1px solid #ddd;padding-top:14px">
+      <h3 style="font-size:16px;margin:0 0 8px">Riwayat surat penawaran</h3>
+      <p class="small">Riwayat hanya muncul saat tombol dibuka. Data tersimpan di browser perangkat ini.</p>
       <div id="historyList" class="items"></div>
     </section>
     <div id="status" role="status"></div>
@@ -224,7 +227,15 @@ button.danger{background:#fff;color:#8b1111;border-color:#c99}
         <button type="button" id="invExport">Unduh faktur sebagai PNG</button>
         <button type="button" class="secondary" id="invSave">Simpan faktur di perangkat</button>
         <button type="button" class="secondary" id="invLoad">Muat faktur tersimpan</button>
+        <button type="button" class="secondary" id="invSaveHistory">Simpan ke riwayat</button>
+        <button type="button" class="secondary" id="invNew">＋ Faktur baru</button>
+        <button type="button" class="secondary" id="toggleInvoiceHistory">Riwayat faktur</button>
       </div>
+      <section id="invoiceHistoryPanel" hidden style="margin-top:16px;border-top:1px solid #ddd;padding-top:14px">
+        <h3 style="font-size:16px;margin:0 0 8px">Riwayat faktur pembelian</h3>
+        <p class="small">Riwayat disimpan di perangkat ini dan hanya ditampilkan saat tombol dibuka.</p>
+        <div id="invoiceHistoryList" class="items"></div>
+      </section>
       <div id="invStatus" class="small" role="status"></div>
     </section>
     <section class="panel preview-section">
@@ -599,6 +610,20 @@ if(!$('date').value)$('date').value=localISODate();
 $('date').value=localISODate();
 $('invDate').value=localISODate();
 
+// Nomor PO dan faktur dibuat otomatis dengan nomor urut tersimpan di perangkat.
+function nextDocNumber(kind,prefix){
+  const key='ilhamAudioSeq_'+kind;
+  const n=(Number(localStorage.getItem(key))||0)+1;
+  localStorage.setItem(key,String(n));
+  return `${prefix}-${localISODate().replaceAll('-','')}-${String(n).padStart(3,'0')}`;
+}
+function assignNewPurchaseNumbers(){
+  $('invNumber').value=nextDocNumber('invoice','FB');
+  $('invPO').value=nextDocNumber('po','PO-IA');
+}
+if(!$('invNumber').value || $('invNumber').value==='FB-0001') assignNewPurchaseNumbers();
+if(!$('invPO').value) $('invPO').value=nextDocNumber('po','PO-IA');
+
 let invoiceItems=[{code:'',description:'',qty:'1',unit:'pcs',price:'0',discount:'0',tax:'0'}];
 const invoiceFmt=n=>'Rp '+Math.round(Number(n)||0).toLocaleString('id-ID');
 function invoiceDate(v){if(!v)return '';const [y,m,d]=v.split('-').map(Number);const a=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];return `${d} ${a[m-1]} ${y}`;}
@@ -660,6 +685,66 @@ $('invSave').onclick=()=>{try{localStorage.setItem('ilhamAudioPurchaseInvoice',J
 $('invLoad').onclick=()=>{try{const o=JSON.parse(localStorage.getItem('ilhamAudioPurchaseInvoice')||'null');if(!o){$('invStatus').textContent='Belum ada faktur tersimpan.';return;}Object.keys(o).forEach(k=>{if(k!=='items'&&$(k))$(k).value=o[k];});invoiceItems=Array.isArray(o.items)?o.items:[];renderInvoiceInputs();updateInvoicePreview();$('invStatus').textContent='Faktur tersimpan berhasil dimuat.';}catch(e){$('invStatus').textContent='Gagal memuat faktur.';}};
 $('invExport').onclick=async()=>{const b=$('invExport');b.disabled=true;b.textContent='Menyiapkan PNG…';try{if(!window.html2canvas)await new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';sc.onload=res;sc.onerror=()=>rej(new Error('Periksa koneksi internet untuk ekspor PNG.'));document.head.appendChild(sc);});const canvas=await html2canvas($('purchaseLetter'),{backgroundColor:'#fff',scale:2,useCORS:true,logging:false});const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw new Error('PNG gagal dibuat.');const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Faktur-Pembelian-ILHAM-AUDIO.png';a.click();URL.revokeObjectURL(url);$('invStatus').textContent='PNG faktur berhasil dibuat.';}catch(e){$('invStatus').textContent=e.message||'Ekspor gagal.';}finally{b.disabled=false;b.textContent='Unduh faktur sebagai PNG';}};
 renderInvoiceInputs();updateInvoicePreview();
+
+// Riwayat surat penawaran disembunyikan sampai tombol ditekan.
+$('toggleQuoteHistory').onclick=()=>{
+  const panel=$('quoteHistoryPanel');panel.hidden=!panel.hidden;
+  $('toggleQuoteHistory').textContent=panel.hidden?'Lihat riwayat surat penawaran':'Tutup riwayat surat penawaran';
+};
+
+// Riwayat faktur pembelian, termasuk nomor PO, disimpan terpisah.
+const INVOICE_HISTORY_KEY='ilhamAudioPurchaseHistory';
+function readInvoiceHistory(){
+  try{const a=JSON.parse(localStorage.getItem(INVOICE_HISTORY_KEY)||'[]');return Array.isArray(a)?a:[];}catch(e){return [];}
+}
+function renderInvoiceHistory(){
+  const list=$('invoiceHistoryList');if(!list)return;
+  const history=readInvoiceHistory();list.innerHTML='';
+  if(!history.length){list.innerHTML='<p class="small">Belum ada faktur di riwayat.</p>';return;}
+  history.forEach((entry,index)=>{
+    const card=document.createElement('div');card.className='item';
+    card.innerHTML=`<div class="itemtop"><span>${escapeHtml(entry.invNumber||'Faktur')}</span><span class="small">${escapeHtml(invoiceDate(entry.invDate)||'Tanpa tanggal')}</span></div>
+      <div class="small">Supplier: <b>${escapeHtml(entry.invVendor||'-')}</b><br>Nomor PO: ${escapeHtml(entry.invPO||'-')}<br>Total saldo: <b>${invoiceFmt(entry.balance||0)}</b></div>
+      <div class="actions"><button type="button" class="secondary" data-inv-history-open="${index}">Buka faktur</button><button type="button" class="danger" data-inv-history-delete="${index}">Hapus</button></div>`;
+    list.appendChild(card);
+  });
+}
+function saveInvoiceHistory(){
+  const snap=invoiceSnapshot(),calc=invCalc(),history=readInvoiceHistory();
+  history.unshift({...snap,balance:calc.balance,savedAt:new Date().toISOString()});
+  try{localStorage.setItem(INVOICE_HISTORY_KEY,JSON.stringify(history.slice(0,100)));renderInvoiceHistory();$('invStatus').textContent='Faktur dan nomor PO berhasil disimpan ke riwayat.';}
+  catch(e){$('invStatus').textContent='Riwayat gagal disimpan. Penyimpanan browser mungkin penuh.';}
+}
+function openInvoiceHistory(index){
+  const o=readInvoiceHistory()[index];if(!o)return;
+  Object.keys(o).forEach(k=>{if(k!=='items'&&k!=='balance'&&k!=='savedAt'&&$(k))$(k).value=o[k];});
+  invoiceItems=Array.isArray(o.items)?JSON.parse(JSON.stringify(o.items)):[];
+  renderInvoiceInputs();updateInvoicePreview();
+  $('invStatus').textContent='Faktur dari riwayat berhasil dibuka.';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+$('toggleInvoiceHistory').onclick=()=>{
+  const panel=$('invoiceHistoryPanel');panel.hidden=!panel.hidden;
+  $('toggleInvoiceHistory').textContent=panel.hidden?'Riwayat faktur':'Tutup riwayat faktur';
+  if(!panel.hidden)renderInvoiceHistory();
+};
+$('invSaveHistory').onclick=saveInvoiceHistory;
+$('invoiceHistoryList').addEventListener('click',e=>{
+  const open=e.target.closest('[data-inv-history-open]');
+  const del=e.target.closest('[data-inv-history-delete]');
+  if(open){openInvoiceHistory(Number(open.dataset.invHistoryOpen));return;}
+  if(del){const h=readInvoiceHistory();h.splice(Number(del.dataset.invHistoryDelete),1);localStorage.setItem(INVOICE_HISTORY_KEY,JSON.stringify(h));renderInvoiceHistory();$('invStatus').textContent='Faktur dihapus dari riwayat.';}
+});
+$('invNew').onclick=()=>{
+  if(!confirm('Buat faktur pembelian baru? Pastikan faktur saat ini sudah disimpan jika masih diperlukan.'))return;
+  assignNewPurchaseNumbers();
+  $('invDate').value=localISODate();$('invVendor').value='';$('invContact').value='';$('invAddress').value='';
+  $('invDeliveryDate').value='';$('invCurrency').value='IDR';$('invTerm').value='Cash/Tunai';
+  $('invShipTo').value='ILHAM AUDIO';$('invShipping').value='0';$('invPaid').value='0';
+  invoiceItems=[{code:'',description:'',qty:'1',unit:'pcs',price:'0',discount:'0',tax:'0'}];
+  renderInvoiceInputs();updateInvoicePreview();$('invStatus').textContent='Faktur baru dibuat dengan nomor otomatis.';
+};
+renderInvoiceHistory();
 
 </script>
 </body>
