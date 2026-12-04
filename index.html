@@ -117,6 +117,9 @@ button.danger{background:#fff;color:#8b1111;border-color:#c99}
       <div><label for="npwp">NPWP</label><input id="npwp" value="" placeholder="Masukkan nomor NPWP"></div>
       <div><label for="bankDetail">Bank dan nomor rekening</label><input id="bankDetail" value="BCA 2430181711"></div>
       <div><label for="accountName">Nama pemilik rekening</label><input id="accountName" value="ILHAM NUR HIDAYATULLOH"></div>
+      <div style="grid-column:1/-1"><label for="salutationText">Salam pembuka</label><textarea id="salutationText" rows="2">Dengan hormat,</textarea></div>
+      <div style="grid-column:1/-1"><label for="introText">Paragraf pembuka penawaran</label><textarea id="introText" rows="3">Sehubungan dengan kebutuhan peralatan audio untuk kegiatan yang Bapak/Ibu rencanakan, bersama ini kami dari {nama usaha} menawarkan produk-produk unggulan dengan kualitas terbaik dan harga yang kompetitif sebagai berikut:</textarea><p class="small">Gunakan {nama usaha} agar nama usaha otomatis mengikuti kolom kop surat.</p></div>
+      <div style="grid-column:1/-1"><label for="closingText">Paragraf penutup</label><textarea id="closingText" rows="3">Demikian penawaran ini kami sampaikan. Besar harapan kami dapat bekerja sama dengan baik. Atas perhatian dan kepercayaannya, kami ucapkan terima kasih.</textarea></div>
     </div>
     <p class="small" style="margin:10px 0 0">Nama usaha, bank/nomor rekening, dan nama pemilik rekening bisa diedit. Perubahan langsung tampil pada pratinjau surat.</p>
   </section>
@@ -182,15 +185,15 @@ button.danger{background:#fff;color:#8b1111;border-color:#c99}
         </div>
         <div class="date" id="pDate"></div>
         <div class="to">Kepada,<br><span class="customer" id="pCustomer">Pelanggan Umum</span></div>
-        <div class="salutation">Dengan hormat,</div>
-        <p class="intro">Sehubungan dengan kebutuhan peralatan audio untuk kegiatan yang Bapak/Ibu rencanakan, bersama ini kami dari <b id="pBrandIntro">ILHAM AUDIO</b> menawarkan produk-produk unggulan dengan kualitas terbaik dan harga yang kompetitif sebagai berikut:</p>
+        <div class="salutation" id="pSalutation">Dengan hormat,</div>
+        <p class="intro" id="pIntro"></p>
         <table class="table">
           <colgroup id="pColgroup"></colgroup>
           <thead><tr id="pHead"></tr></thead>
           <tbody id="pRows"></tbody>
           <tfoot id="pFoot"></tfoot>
         </table>
-        <div class="closing">Demikian penawaran ini kami sampaikan. Besar harapan kami dapat bekerja sama dengan baik. Atas perhatian dan kepercayaannya, kami ucapkan terima kasih.</div>
+        <div class="closing" id="pClosing"></div>
         <div class="signoff">Hormat kami,</div>
         <div class="signature" id="pSignature">ILHAM AUDIO</div>
       </article>
@@ -348,7 +351,9 @@ function updatePreview(){
  $('pDate').textContent=formatDate($('date').value);
  $('pCustomer').textContent=$('customer').value||'Pelanggan Umum';
  $('pBrand').textContent=$('brandName').value||'';
- $('pBrandIntro').textContent=$('brandName').value||'';
+ $('pSalutation').textContent=$('salutationText').value;
+ $('pIntro').textContent=$('introText').value.replaceAll('{nama usaha}',$('brandName').value||'');
+ $('pClosing').textContent=$('closingText').value;
  $('pSignature').textContent=$('brandName').value||'';
  $('pNPWP').textContent=$('npwp').value||'';
  $('pBank').textContent=$('bankDetail').value||'';
@@ -451,7 +456,7 @@ $('sample').onclick=()=>{data=[
 {nama:'Mic Podium',qty:'1',unit:'pcs',price:'500000'},
 {nama:'Mic Wireless PJH',qty:'1',unit:'pcs',price:'1250000'},
 {nama:'Pasang + Transport',qty:'1',unit:'paket',price:'4400000'}];data.forEach(x=>x.extra=x.extra||{});$('override').value='28000000';$('discount').value='0';refresh();};
-['date','customer','brandName','npwp','bankDetail','accountName','discount','override','grandLabel','grandAlign'].forEach(id=>$(id).addEventListener('input',updatePreview));
+['date','customer','brandName','npwp','bankDetail','accountName','salutationText','introText','closingText','discount','override','grandLabel','grandAlign'].forEach(id=>$(id).addEventListener('input',updatePreview));
 function applyGridSettings(){
  $('letter').style.setProperty('--grid-color',$('gridColor').value);
  $('letter').style.setProperty('--grid-width',$('gridWidth').value+'px');
@@ -459,8 +464,8 @@ function applyGridSettings(){
  updatePreview();
 }
 ['gridColor','gridWidth','gridStyle'].forEach(id=>$(id).addEventListener('input',applyGridSettings));
-$('save').onclick=()=>{try{localStorage.setItem('ilhamAudioQuote',JSON.stringify({data,columns,date:$('date').value,customer:$('customer').value,brandName:$('brandName').value,npwp:$('npwp').value,bankDetail:$('bankDetail').value,accountName:$('accountName').value,discount:$('discount').value,override:$('override').value,gridColor:$('gridColor').value,gridWidth:$('gridWidth').value,gridStyle:$('gridStyle').value,grandLabel:$('grandLabel').value,grandAlign:$('grandAlign').value}));$('status').textContent='Data tersimpan di browser perangkat ini.';}catch(e){$('status').textContent='Tidak bisa menyimpan data di browser ini.';}};
-$('load').onclick=()=>{try{const s=JSON.parse(localStorage.getItem('ilhamAudioQuote'));if(!s){$('status').textContent='Belum ada data tersimpan.';return;}data=s.data||[];if(s.columns?.length)columns=s.columns;data.forEach(x=>x.extra=x.extra||{});$('date').value=s.date||'';$('customer').value=s.customer||'Pelanggan Umum';$('brandName').value=s.brandName||'ILHAM AUDIO';$('npwp').value=s.npwp||'';$('bankDetail').value=s.bankDetail||'BCA 2430181711';$('accountName').value=s.accountName||'ILHAM NUR HIDAYATULLOH';$('discount').value=s.discount||'0';$('override').value=s.override||'';$('gridColor').value=s.gridColor||'#8e969f';$('gridWidth').value=s.gridWidth||'1';$('gridStyle').value=s.gridStyle||'solid';$('grandLabel').value=s.grandLabel||'Total Harga';$('grandAlign').value=s.grandAlign||'right';applyGridSettings();refresh();$('status').textContent='Data tersimpan berhasil dimuat.';}catch(e){$('status').textContent='Gagal memuat data tersimpan.';}};
+$('save').onclick=()=>{try{localStorage.setItem('ilhamAudioQuote',JSON.stringify({data,columns,date:$('date').value,customer:$('customer').value,brandName:$('brandName').value,npwp:$('npwp').value,bankDetail:$('bankDetail').value,accountName:$('accountName').value,salutationText:$('salutationText').value,introText:$('introText').value,closingText:$('closingText').value,discount:$('discount').value,override:$('override').value,gridColor:$('gridColor').value,gridWidth:$('gridWidth').value,gridStyle:$('gridStyle').value,grandLabel:$('grandLabel').value,grandAlign:$('grandAlign').value}));$('status').textContent='Data tersimpan di browser perangkat ini.';}catch(e){$('status').textContent='Tidak bisa menyimpan data di browser ini.';}};
+$('load').onclick=()=>{try{const s=JSON.parse(localStorage.getItem('ilhamAudioQuote'));if(!s){$('status').textContent='Belum ada data tersimpan.';return;}data=s.data||[];if(s.columns?.length)columns=s.columns;data.forEach(x=>x.extra=x.extra||{});$('date').value=s.date||'';$('customer').value=s.customer||'Pelanggan Umum';$('brandName').value=s.brandName||'ILHAM AUDIO';$('npwp').value=s.npwp||'';$('bankDetail').value=s.bankDetail||'BCA 2430181711';$('accountName').value=s.accountName||'ILHAM NUR HIDAYATULLOH';$('salutationText').value=s.salutationText||'Dengan hormat,';$('introText').value=s.introText||'Sehubungan dengan kebutuhan peralatan audio untuk kegiatan yang Bapak/Ibu rencanakan, bersama ini kami dari {nama usaha} menawarkan produk-produk unggulan dengan kualitas terbaik dan harga yang kompetitif sebagai berikut:';$('closingText').value=s.closingText||'Demikian penawaran ini kami sampaikan. Besar harapan kami dapat bekerja sama dengan baik. Atas perhatian dan kepercayaannya, kami ucapkan terima kasih.';$('discount').value=s.discount||'0';$('override').value=s.override||'';$('gridColor').value=s.gridColor||'#8e969f';$('gridWidth').value=s.gridWidth||'1';$('gridStyle').value=s.gridStyle||'solid';$('grandLabel').value=s.grandLabel||'Total Harga';$('grandAlign').value=s.grandAlign||'right';applyGridSettings();refresh();$('status').textContent='Data tersimpan berhasil dimuat.';}catch(e){$('status').textContent='Gagal memuat data tersimpan.';}};
 $('export').onclick=async()=>{
  const btn=$('export');btn.disabled=true;btn.textContent='Menyiapkan PNG…';
  try{
@@ -488,6 +493,9 @@ function currentQuoteSnapshot(){
     npwp:$('npwp').value,
     bankDetail:$('bankDetail').value,
     accountName:$('accountName').value,
+    salutationText:$('salutationText').value,
+    introText:$('introText').value,
+    closingText:$('closingText').value,
     discount:$('discount').value,
     override:$('override').value,
     gridColor:$('gridColor').value,
@@ -562,6 +570,9 @@ function openHistoryEntry(index){
   $('npwp').value=entry.npwp||'';
   $('bankDetail').value=entry.bankDetail||'BCA 2430181711';
   $('accountName').value=entry.accountName||'ILHAM NUR HIDAYATULLOH';
+  $('salutationText').value=entry.salutationText||'Dengan hormat,';
+  $('introText').value=entry.introText||'Sehubungan dengan kebutuhan peralatan audio untuk kegiatan yang Bapak/Ibu rencanakan, bersama ini kami dari {nama usaha} menawarkan produk-produk unggulan dengan kualitas terbaik dan harga yang kompetitif sebagai berikut:';
+  $('closingText').value=entry.closingText||'Demikian penawaran ini kami sampaikan. Besar harapan kami dapat bekerja sama dengan baik. Atas perhatian dan kepercayaannya, kami ucapkan terima kasih.';
   $('discount').value=entry.discount||'0';
   $('override').value=entry.override||'';
   $('gridColor').value=entry.gridColor||'#8e969f';
