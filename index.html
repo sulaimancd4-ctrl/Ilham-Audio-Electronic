@@ -238,6 +238,20 @@ button.danger{background:#fff;color:#8b1111;border-color:#c99}
       </div>
     </section>
     <section class="panel">
+      <h2 style="font-size:18px;margin:0 0 8px">Baca struk dengan AI/OCR</h2>
+      <p class="small">Pilih foto dari galeri atau ambil foto langsung dengan kamera. Sistem akan mencoba membaca teks struk, lalu mengisi data yang berhasil dikenali. Periksa hasilnya sebelum disimpan.</p>
+      <div class="actions">
+        <label class="button secondary" for="receiptGallery" style="display:inline-flex;align-items:center;justify-content:center;cursor:pointer">Pilih dari galeri</label>
+        <label class="button" for="receiptCamera" style="display:inline-flex;align-items:center;justify-content:center;cursor:pointer">Ambil foto</label>
+      </div>
+      <input id="receiptGallery" type="file" accept="image/*" multiple hidden>
+      <input id="receiptCamera" type="file" accept="image/*" capture="environment" hidden>
+      <div id="receiptPreview" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"></div>
+      <div class="actions" style="margin-top:10px"><button type="button" id="readReceipt" disabled>Baca struk</button><button type="button" class="secondary" id="clearReceipt">Hapus foto</button></div>
+      <p id="receiptStatus" class="small" role="status">Belum ada foto struk dipilih.</p>
+      <details><summary class="small">Teks hasil pembacaan (bisa diperiksa)</summary><textarea id="receiptText" rows="6" placeholder="Hasil OCR akan muncul di sini. Jika ada tulisan yang salah, koreksi sebelum menerapkan." style="width:100%;margin-top:8px"></textarea><div class="actions"><button type="button" class="secondary" id="applyReceiptText">Terapkan ke faktur</button></div></details>
+    </section>
+    <section class="panel">
       <h2 style="font-size:18px;margin:0 0 12px">Daftar barang pembelian</h2>
       <p class="small">Ubah langsung kolom pada formulir setiap barang. Tambahkan atau hapus barang sesuai kebutuhan.</p>
       <div id="invoiceItems" class="items"></div>
@@ -816,6 +830,63 @@ $('invNew').onclick=()=>{
 };
 renderInvoiceHistory();
 
+</script>
+
+<script>
+// Pemilih foto galeri dan kamera + OCR lokal berbasis Tesseract.js (memerlukan internet saat pertama kali).
+(()=>{
+ const $r=id=>document.getElementById(id); let receiptFiles=[];
+ function setFiles(files){
+   receiptFiles=Array.from(files||[]).filter(f=>f.type.startsWith('image/'));
+   const wrap=$r('receiptPreview');wrap.innerHTML='';
+   receiptFiles.forEach(file=>{const url=URL.createObjectURL(file);const img=document.createElement('img');img.src=url;img.alt='Foto struk';img.style.cssText='width:112px;height:145px;object-fit:contain;border:1px solid #ddd;border-radius:8px;background:#fff';wrap.appendChild(img);});
+   $r('readReceipt').disabled=!receiptFiles.length;
+   $r('receiptStatus').textContent=receiptFiles.length?`${receiptFiles.length} foto dipilih. Tekan Baca struk.`:'Belum ada foto struk dipilih.';
+ }
+ $r('receiptGallery').addEventListener('change',e=>setFiles(e.target.files));
+ $r('receiptCamera').addEventListener('change',e=>setFiles(e.target.files));
+ $r('clearReceipt').addEventListener('click',()=>{receiptFiles=[];$r('receiptGallery').value='';$r('receiptCamera').value='';$r('receiptPreview').innerHTML='';$r('receiptText').value='';$r('readReceipt').disabled=true;$r('receiptStatus').textContent='Foto dihapus.';});
+ async function loadOCR(){
+   if(window.Tesseract)return;
+   await new Promise((resolve,reject)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';sc.onload=resolve;sc.onerror=()=>reject(new Error('Gagal memuat mesin pembaca. Periksa koneksi internet.'));document.head.appendChild(sc);});
+ }
+ $r('readReceipt').addEventListener('click',async()=>{
+   const btn=$r('readReceipt');btn.disabled=true;
+   try{
+     await loadOCR();let all=[];
+     for(let i=0;i<receiptFiles.length;i++){
+       $r('receiptStatus').textContent=`Membaca foto ${i+1} dari ${receiptFiles.length}…`;
+       const result=await Tesseract.recognize(receiptFiles[i],'ind+eng',{logger:m=>{if(m.status==='recognizing text')$r('receiptStatus').textContent=`Membaca foto ${i+1}: ${Math.round((m.progress||0)*100)}%`; }});
+       all.push(result.data.text||'');
+     }
+     $r('receiptText').value=all.join('\\n\\n--- FOTO BERIKUTNYA ---\\n\\n');
+     $r('receiptStatus').textContent='Pembacaan selesai. Periksa teksnya, lalu tekan Terapkan ke faktur.';
+   }catch(err){$r('receiptStatus').textContent=err.message||'Foto gagal dibaca.';}
+   finally{btn.disabled=!receiptFiles.length;}
+ });
+ function parseReceipt(text){
+   const lines=text.split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean);
+   const money=s=>{const m=s.match(/(?:Rp\\s*)?([\\d][\\d.,]*)\\s*$/i);if(!m)return null;let v=m[1].replace(/[^\\d]/g,'');return v?Number(v):null;};
+   const parsed=[];
+   for(const line of lines){
+     const price=money(line);if(price===null)continue;
+     let left=line.replace(/(?:Rp\\s*)?[\\d][\\d.,]*\\s*$/i,'').trim().replace(/[|:=-]+$/,'').trim();
+     if(!left||/total|subtotal|diskon|tunai|kembali|pajak|ppn|terima kasih|cash/i.test(left))continue;
+     let qty=1,unit='pcs',name=left;
+     const q=left.match(/^(.*?)\\s+(\\d+(?:[.,]\\d+)?)\\s*(pcs|pc|buah|unit|kg|meter|m|roll|box|set)\\s*(?:x|@)?\\s*$/i);
+     if(q){name=q[1].trim();qty=Number(q[2].replace(',','.'));unit=q[3];}
+     parsed.push({description:name,qty:String(qty),unit,price:String(price),discount:'0',tax:'0',code:''});
+   }
+   return {lines,parsed};
+ }
+ $r('applyReceiptText').addEventListener('click',()=>{
+   const raw=$r('receiptText').value.trim();if(!raw){$r('receiptStatus').textContent='Belum ada teks untuk diterapkan.';return;}
+   const {lines,parsed}=parseReceipt(raw);
+   if(lines.length){const supplier=lines.find(x=>x.length>2&&!/struk|nota|invoice|faktur|tanggal|kasir|alamat|telp/i.test(x));if(supplier&&!document.getElementById('invVendor').value.trim())document.getElementById('invVendor').value=supplier.slice(0,80);}
+   if(parsed.length){invoiceItems=parsed;renderInvoiceInputs();updateInvoicePreview();$r('receiptStatus').textContent=`${parsed.length} baris barang dicoba dimasukkan. Cocokkan nama, jumlah, dan harga dengan foto struk.`;}
+   else {$r('receiptStatus').textContent='Teks terbaca, tetapi baris barang belum dikenali otomatis. Silakan salin/periksa teks dan isi barang secara manual.';}
+ });
+})();
 </script>
 </body>
 </html>
