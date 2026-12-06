@@ -160,6 +160,7 @@ button.danger{background:#fff;color:#8b1111;border-color:#c99}
     </div>
     <div class="actions">
       <button type="button" id="saveHistory">Simpan nota ke riwayat</button>
+      <button type="button" id="createPurchaseFromQuote" class="secondary">Buat Faktur Pembelian dari Surat Ini</button>
     </div>
     <div class="actions">
       <button type="button" class="secondary" id="toggleQuoteHistory">Lihat riwayat surat penawaran</button>
@@ -224,6 +225,9 @@ button.danger{background:#fff;color:#8b1111;border-color:#c99}
       <p class="small">Hilangkan centang untuk menghapus bagian dari formulir dan hasil faktur. Nama rincian juga bisa diganti.</p>
       <div class="fields">
         <div><label><input type="checkbox" id="showInvCode" checked style="width:auto"> Tampilkan kolom Kode Barang</label></div>
+        <div><label><input type="checkbox" id="showInvDescription" checked style="width:auto"> Tampilkan kolom Deskripsi</label></div>
+        <div><label><input type="checkbox" id="showInvQty" checked style="width:auto"> Tampilkan kolom Jumlah</label></div>
+        <div><label><input type="checkbox" id="showInvUnit" checked style="width:auto"> Tampilkan kolom Unit</label></div>
         <div><label><input type="checkbox" id="showInvPrice" checked style="width:auto"> Tampilkan kolom Harga @</label></div>
         <div><label><input type="checkbox" id="showInvLineSubtotal" checked style="width:auto"> Tampilkan kolom Sub Total per barang</label></div>
         <div><label><input type="checkbox" id="showInvSubtotalRow" checked style="width:auto"> Tampilkan Sub Total di bagian bawah</label></div>
@@ -302,7 +306,7 @@ button.danger{background:#fff;color:#8b1111;border-color:#c99}
           </div>
           <div class="purchase-signatures">
             <div><span id="pvInvVendorSign"></span><i></i></div>
-            <div><span>ILHAM AUDIO</span><i></i></div>
+            <div><span id="pvInvBrandSign">ILHAM AUDIO</span><i></i></div>
           </div>
         </article>
       </div>
@@ -667,7 +671,7 @@ function terbilang(n){
  function say(x){if(x<12)return u[x];if(x<20)return say(x-10)+' Belas';if(x<100)return say(Math.floor(x/10))+' Puluh '+say(x%10);if(x<200)return 'Seratus '+say(x-100);if(x<1000)return say(Math.floor(x/100))+' Ratus '+say(x%100);if(x<2000)return 'Seribu '+say(x-1000);if(x<1000000)return say(Math.floor(x/1000))+' Ribu '+say(x%1000);if(x<1000000000)return say(Math.floor(x/1000000))+' Juta '+say(x%1000000);if(x<1000000000000)return say(Math.floor(x/1000000000))+' Miliar '+say(x%1000000000);return say(Math.floor(x/1000000000000))+' Triliun '+say(x%1000000000000);}
  return say(n).replace(/\s+/g,' ').trim()+' Rupiah';
 }
-const invDisplayDefaults={showInvCode:true,showInvPrice:true,showInvLineSubtotal:true,showInvSubtotalRow:true,showInvDiscount:true,showInvTax:true,showInvShipping:true,showInvPaid:true,invTaxLabel:'Pajak',invShippingLabel:'Biaya Pengantaran',invPaidLabel:'Dibayar'};
+const invDisplayDefaults={showInvCode:true,showInvDescription:true,showInvQty:true,showInvUnit:true,showInvPrice:true,showInvLineSubtotal:true,showInvSubtotalRow:true,showInvDiscount:true,showInvTax:true,showInvShipping:true,showInvPaid:true,invTaxLabel:'Pajak',invShippingLabel:'Biaya Pengantaran',invPaidLabel:'Dibayar'};
 function invoiceDisplaySettings(){const o={};Object.keys(invDisplayDefaults).forEach(id=>{const el=$(id);o[id]=el?(el.type==='checkbox'?el.checked:el.value):invDisplayDefaults[id];});return o;}
 function applyInvoiceDisplaySettings(o={}){Object.entries(invDisplayDefaults).forEach(([id,def])=>{const el=$(id);if(el)el[el.type==='checkbox'?'checked':'value']=o[id]===undefined?def:o[id];});renderInvoiceInputs();updateInvoicePreview();}
 function invCalc(){
@@ -685,10 +689,10 @@ function renderInvoiceInputs(){
   card.innerHTML=`<div class="itemtop"><span>Barang ${i+1}</span><button type="button" class="danger" data-inv-remove="${i}">Hapus</button></div>
   <div class="invoice-item-grid">
    ${$('showInvCode').checked?`<div><label>Kode Barang</label><input data-inv-i="${i}" data-inv-k="code" value="${escapeHtml(x.code||'')}" placeholder="Kode"></div>`:''}
-   <div><label>Deskripsi</label><input data-inv-i="${i}" data-inv-k="description" value="${escapeHtml(x.description)}" placeholder="Nama barang"></div>
-   <div><label>Jumlah</label><input type="number" min="0" step="any" data-inv-i="${i}" data-inv-k="qty" value="${escapeHtml(x.qty)}"></div>
-   <div><label>Unit / Satuan</label><input data-inv-i="${i}" data-inv-k="unit" value="${escapeHtml(x.unit||'')}" placeholder="Contoh: pcs, unit, set"></div>
-   <div><label>Harga @ (Rp)</label><input type="number" min="0" data-inv-i="${i}" data-inv-k="price" value="${escapeHtml(x.price)}"></div>
+   ${$('showInvDescription').checked?`<div><label>Deskripsi</label><input data-inv-i="${i}" data-inv-k="description" value="${escapeHtml(x.description)}" placeholder="Nama barang"></div>`:''}
+   ${$('showInvQty').checked?`<div><label>Jumlah</label><input type="number" min="0" step="any" data-inv-i="${i}" data-inv-k="qty" value="${escapeHtml(x.qty)}"></div>`:''}
+   ${$('showInvUnit').checked?`<div><label>Unit / Satuan</label><input data-inv-i="${i}" data-inv-k="unit" value="${escapeHtml(x.unit||'')}" placeholder="Contoh: pcs, unit, set"></div>`:''}
+   ${$('showInvPrice').checked?`<div><label>Harga @ (Rp)</label><input type="number" min="0" data-inv-i="${i}" data-inv-k="price" value="${escapeHtml(x.price)}"></div>`:''}
    ${$('showInvDiscount').checked?`<div><label>Diskon (Rp)</label><input type="number" min="0" data-inv-i="${i}" data-inv-k="discount" value="${escapeHtml(x.discount)}"></div>`:''}
    ${$('showInvTax').checked?`<div><label>${escapeHtml($('invTaxLabel').value||'Pajak')} (%)</label><input type="number" min="0" max="100" step="any" data-inv-i="${i}" data-inv-k="tax" value="${escapeHtml(x.tax)}"></div>`:''}
   </div>`;
@@ -699,17 +703,18 @@ function updateInvoicePreview(){
  const map={pvInvNumber:'invNumber',pvInvVendor:'invVendor',pvInvContact:'invContact',pvInvAddress:'invAddress',pvInvPO:'invPO',pvInvTerm:'invTerm',pvInvShipTo:'invShipTo'};
  Object.entries(map).forEach(([a,b])=>$(a).textContent=$(b).value||'');
  $('pvInvBrandName').textContent=$('invBrandName').value||'';
+ $('pvInvBrandSign').textContent=$('invBrandName').value||'';
  $('pvInvDate').textContent=invoiceDate($('invDate').value);
  $('pvInvDelivery').textContent=invoiceDate($('invDeliveryDate').value);
  $('pvInvCurrency').textContent=$('invCurrency').value==='IDR'?'IDR (Rupiah)':'USD (Dolar AS)';
  $('pvInvVendorSign').textContent=$('invVendor').value||'Supplier';
  $('pvInvRows').innerHTML='';
- const heads=[['code','Kode Barang'],['description','Deskripsi'],['qty','Jumlah'],['unit','Unit'],...( $('showInvPrice').checked?[['price','Harga @']]:[]),...( $('showInvDiscount').checked?[['discount','Diskon']]:[]),...( $('showInvLineSubtotal').checked?[['subtotal','Sub Total']]:[]),...( $('showInvTax').checked?[['tax',$('invTaxLabel').value||'Pajak']]:[])];
- const th=$('purchaseLetter').querySelector('.purchase-table thead tr');th.innerHTML=heads.filter(([k])=>k!=='code'||$('showInvCode').checked).map(([k,v])=>`<th>${escapeHtml(v)}</th>`).join('');
+ const heads=[...($('showInvCode').checked?[['code','Kode Barang']]:[]),...($('showInvDescription').checked?[['description','Deskripsi']]:[]),...($('showInvQty').checked?[['qty','Jumlah']]:[]),...($('showInvUnit').checked?[['unit','Unit']]:[]),...( $('showInvPrice').checked?[['price','Harga @']]:[]),...( $('showInvDiscount').checked?[['discount','Diskon']]:[]),...( $('showInvLineSubtotal').checked?[['subtotal','Sub Total']]:[]),...( $('showInvTax').checked?[['tax',$('invTaxLabel').value||'Pajak']]:[])];
+ const th=$('purchaseLetter').querySelector('.purchase-table thead tr');th.innerHTML=heads.map(([k,v])=>`<th>${escapeHtml(v)}</th>`).join('');
  invoiceItems.forEach(x=>{
   const tr=document.createElement('tr');const base=(Number(x.qty)||0)*(Number(x.price)||0),after=Math.max(0,base-($('showInvDiscount').checked?(Number(x.discount)||0):0));
   const vals={'code':escapeHtml(x.code||''),'description':escapeHtml(x.description),'qty':Number(x.qty)||0,'unit':escapeHtml(x.unit),'price':invoiceFmt(x.price),'discount':invoiceFmt(x.discount),'subtotal':invoiceFmt(after),'tax':`${Number(x.tax)||0}%`};
-  tr.innerHTML=heads.filter(([k])=>k!=='code'||$('showInvCode').checked).map(([k])=>`<td class="${k==='description'?'desc':''}">${vals[k]}</td>`).join('');
+  tr.innerHTML=heads.map(([k])=>`<td class="${k==='description'?'desc':''}">${vals[k]}</td>`).join('');
   $('pvInvRows').appendChild(tr);
  });
  const c=invCalc();
@@ -725,7 +730,7 @@ $('invoiceItems').addEventListener('change',e=>{if(e.target.dataset.invI===undef
 $('invoiceItems').addEventListener('click',e=>{const b=e.target.closest('[data-inv-remove]');if(!b)return;invoiceItems.splice(Number(b.dataset.invRemove),1);renderInvoiceInputs();updateInvoicePreview();});
 $('invAddItem').onclick=()=>{invoiceItems.push({code:'',description:'',qty:'1',unit:'pcs',price:'0',discount:'0',tax:'0'});renderInvoiceInputs();updateInvoicePreview();};
 ['invNumber','invDate','invVendor','invContact','invAddress','invDeliveryDate','invPO','invCurrency','invTerm','invBrandName','invShipTo','invShipping','invPaid'].forEach(id=>$(id).addEventListener('input',updateInvoicePreview));
-['showInvCode','showInvPrice','showInvLineSubtotal','showInvSubtotalRow','showInvDiscount','showInvTax','showInvShipping','showInvPaid'].forEach(id=>$(id).addEventListener('change',()=>{renderInvoiceInputs();updateInvoicePreview();}));
+['showInvCode','showInvDescription','showInvQty','showInvUnit','showInvPrice','showInvLineSubtotal','showInvSubtotalRow','showInvDiscount','showInvTax','showInvShipping','showInvPaid'].forEach(id=>$(id).addEventListener('change',()=>{renderInvoiceInputs();updateInvoicePreview();}));
 ['useInvManualSubtotal','invManualSubtotal'].forEach(id=>$(id).addEventListener('input',updateInvoicePreview));
 $('useInvManualSubtotal').addEventListener('change',updateInvoicePreview);
 ['invTaxLabel','invShippingLabel','invPaidLabel'].forEach(id=>$(id).addEventListener('input',()=>{renderInvoiceInputs();updateInvoicePreview();}));
@@ -733,6 +738,21 @@ function invoiceSnapshot(){const ids=['invNumber','invDate','invVendor','invCont
 $('invSave').onclick=()=>{try{localStorage.setItem('ilhamAudioPurchaseInvoice',JSON.stringify(invoiceSnapshot()));$('invStatus').textContent='Faktur berhasil disimpan di perangkat.';}catch(e){$('invStatus').textContent='Gagal menyimpan faktur.';}};
 $('invLoad').onclick=()=>{try{const o=JSON.parse(localStorage.getItem('ilhamAudioPurchaseInvoice')||'null');if(!o){$('invStatus').textContent='Belum ada faktur tersimpan.';return;}Object.keys(o).forEach(k=>{if(k!=='items'&&k!=='display'&&k!=='useInvManualSubtotal'&&$(k))$(k).value=o[k];});$('useInvManualSubtotal').checked=!!o.useInvManualSubtotal;invoiceItems=Array.isArray(o.items)?o.items:[];applyInvoiceDisplaySettings(o.display||{});$('invStatus').textContent='Faktur tersimpan berhasil dimuat.';}catch(e){$('invStatus').textContent='Gagal memuat faktur.';}};
 $('invExport').onclick=async()=>{const b=$('invExport');b.disabled=true;b.textContent='Menyiapkan PNG…';try{if(!window.html2canvas)await new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';sc.onload=res;sc.onerror=()=>rej(new Error('Periksa koneksi internet untuk ekspor PNG.'));document.head.appendChild(sc);});const canvas=await html2canvas($('purchaseLetter'),{backgroundColor:'#fff',scale:2,useCORS:true,logging:false});const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw new Error('PNG gagal dibuat.');const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Faktur-Pembelian-ILHAM-AUDIO.png';a.click();URL.revokeObjectURL(url);$('invStatus').textContent='PNG faktur berhasil dibuat.';}catch(e){$('invStatus').textContent=e.message||'Ekspor gagal.';}finally{b.disabled=false;b.textContent='Unduh faktur sebagai PNG';}};
+// Membuat faktur pembelian terpisah dengan menyalin barang dari surat aktif.
+$('createPurchaseFromQuote').onclick=()=>{
+  if(!data.length || !data.some(x=>(x.nama||'').trim())){alert('Isi minimal satu barang pada surat terlebih dahulu.');return;}
+  const keepBrand=$('brandName').value.trim()||'ILHAM AUDIO';
+  invoiceItems=data.map(x=>({code:'',description:x.nama||'',qty:String(x.qty||'1'),unit:x.unit||'pcs',price:String(x.price||'0'),discount:'0',tax:'0'}));
+  assignNewPurchaseNumbers();
+  $('invDate').value=$('date').value||localISODate();$('invDeliveryDate').value=$('date').value||localISODate();
+  $('invBrandName').value=keepBrand;$('invVendor').value='';$('invContact').value='';$('invAddress').value='';$('invShipTo').value='';
+  $('invShipping').value='0';$('invPaid').value='0';$('invManualSubtotal').value='';$('useInvManualSubtotal').checked=false;
+  applyInvoiceDisplaySettings({...invDisplayDefaults,showInvDiscount:false});
+  document.querySelectorAll('.nav-btn').forEach(x=>x.classList.toggle('active',x.dataset.page==='purchase'));
+  $('quotationPage').hidden=true;$('purchasePage').hidden=false;
+  $('invStatus').textContent='Faktur baru dibuat dari data surat. Lengkapi supplier dan atur kolom yang ingin ditampilkan.';
+  renderInvoiceInputs();updateInvoicePreview();window.scrollTo({top:0,behavior:'smooth'});
+};
 renderInvoiceInputs();updateInvoicePreview();
 
 // Riwayat surat penawaran disembunyikan sampai tombol ditekan.
