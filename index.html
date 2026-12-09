@@ -3,10 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#111111">
+<meta name="theme-color" content="#e4e9f2">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <title>ILHAM AUDIO — Pembuat Surat Penawaran</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#111;--line:#aab1ba;--head:#e9edf2;--muted:#555}
 *{box-sizing:border-box}
@@ -96,21 +99,228 @@ button.danger{background:#fff;color:#8b1111;border-color:#c99}
 .invoice-item-grid input,.invoice-item-grid select{min-width:0}
 @media(max-width:650px){.purchase-letter{width:1100px}.main-nav{width:100%}.nav-btn{flex:1}.purchase-meta{gap:20px}}
 
+
+/* =====================================================================
+   GAYA SOFT UI (NEUMORPHISM) — satu warna abu-kebiruan, satu aksen biru
+   Hanya antarmuka aplikasi. Desain #letter (surat) dan .purchase-letter
+   (faktur) TIDAK diubah.
+   ===================================================================== */
+:root{
+ --ns-bg:#e4e9f2;--ns-light:#ffffff;--ns-dark:#bcc5d8;
+ --ns-ink:#34405a;--ns-muted:#5d6a86;--ns-faint:#8b97b1;
+ --ns-blue:#2f6fe4;--ns-blue-d:#2358c9;--ns-blue-soft:rgba(47,111,228,.14);
+ --raise:8px 8px 18px var(--ns-dark),-8px -8px 18px var(--ns-light);
+ --raise-sm:4px 4px 10px var(--ns-dark),-4px -4px 10px var(--ns-light);
+ --raise-xs:3px 3px 6px var(--ns-dark),-3px -3px 6px var(--ns-light);
+ --sink:inset 6px 6px 12px var(--ns-dark),inset -6px -6px 12px var(--ns-light);
+ --sink-sm:inset 3px 3px 7px var(--ns-dark),inset -3px -3px 7px var(--ns-light);
+ --ui-ic-download:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v12m0 0l-4-4m4 4l4-4M5 21h14'/%3E%3C/svg%3E");
+ --ui-ic-spinner:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M12 3a9 9 0 1 0 9 9'/%3E%3C/svg%3E");
+ --ui-ic-arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14m0 0l-6-6m6 6l-6 6'/%3E%3C/svg%3E");
+ --ui-ic-chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E");
+ --ui-ic-info:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 8h.01M11 12h1v4h1'/%3E%3C/svg%3E");
+ --ui-ic-select:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232f6fe4' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+}
+html{-webkit-text-size-adjust:100%}
+body{font-family:"Plus Jakarta Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+ color:var(--ns-ink);background:var(--ns-bg);min-height:100vh}
+.app{padding:24px 18px 64px}
+
+/* ---------- Header ---------- */
+.app-header{position:relative;overflow:hidden;padding:22px 26px;margin-bottom:26px;border-radius:30px;
+ background:var(--ns-bg);color:var(--ns-ink);box-shadow:var(--raise)}
+.app-header::before{content:"";position:absolute;right:-50px;top:-60px;width:210px;height:210px;border-radius:50%;
+ box-shadow:var(--sink);pointer-events:none}
+.app-header::after{content:"";position:absolute;right:92px;bottom:-22px;width:64px;height:64px;border-radius:50%;
+ box-shadow:var(--raise-sm);pointer-events:none}
+.app-header>*{position:relative;z-index:1}
+.brand-block{display:flex;align-items:center;gap:16px}
+.logo-mark{width:56px;height:56px;border-radius:50%;flex:none;display:flex;align-items:flex-end;justify-content:center;gap:4px;padding:15px 0;
+ background:var(--ns-bg);box-shadow:var(--raise-sm)}
+.logo-mark i{display:block;width:5px;border-radius:3px;background:var(--ns-blue);transform-origin:bottom;animation:uiEq 1.15s ease-in-out infinite}
+.logo-mark i:nth-child(1){height:55%;animation-delay:-.25s}
+.logo-mark i:nth-child(2){height:100%;animation-delay:-.75s}
+.logo-mark i:nth-child(3){height:75%;animation-delay:-.05s}
+.logo-mark i:nth-child(4){height:90%;animation-delay:-.55s}
+@keyframes uiEq{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+.app-header h1{font-size:26px;font-weight:800;letter-spacing:.8px;color:var(--ns-ink);margin:0;line-height:1.1}
+.app-header .sub{color:var(--ns-muted);font-size:13.5px;margin:6px 0 0;letter-spacing:.2px}
+
+.main-nav{gap:6px;padding:6px;border-radius:20px;background:var(--ns-bg);box-shadow:var(--sink-sm);border:0}
+.main-nav .nav-btn{display:inline-flex;align-items:center;gap:8px;background:transparent;color:var(--ns-muted);border:0;border-radius:15px;
+ padding:11px 18px;font-weight:700;box-shadow:none}
+.main-nav .nav-btn svg{width:17px;height:17px;flex:none}
+.main-nav .nav-btn:hover{color:var(--ns-blue-d);background:transparent;transform:none;box-shadow:none}
+.main-nav .nav-btn.active{background:var(--ns-bg);color:var(--ns-blue);box-shadow:var(--raise-xs)}
+
+/* ---------- Kartu / panel ---------- */
+.panel{background:var(--ns-bg);border:0;border-radius:30px;padding:28px;margin-bottom:26px;box-shadow:var(--raise)}
+.sec-title{display:flex;align-items:center;gap:14px;margin:0 0 22px;font-size:18px;font-weight:800;color:var(--ns-ink)}
+.sec-ico,.sec-ico.cyan,.sec-ico.green,.sec-ico.amber{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none;
+ color:var(--ns-blue);background:var(--ns-bg);box-shadow:var(--raise-xs)}
+.sec-ico svg{width:19px;height:19px}
+.live-chip{margin-left:auto;display:inline-flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700;color:var(--ns-blue-d);
+ background:var(--ns-bg);box-shadow:var(--sink-sm);border-radius:999px;padding:7px 13px;white-space:nowrap}
+.live-chip::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ns-blue);animation:uiPulse 1.8s infinite}
+@keyframes uiPulse{0%{box-shadow:0 0 0 0 rgba(47,111,228,.55)}70%{box-shadow:0 0 0 7px rgba(47,111,228,0)}100%{box-shadow:0 0 0 0 rgba(47,111,228,0)}}
+.small{color:var(--ns-muted);font-size:12.5px;line-height:1.6}
+
+/* ---------- Formulir (tenggelam) ---------- */
+.fields{gap:18px}
+label{font-size:12.5px;font-weight:700;color:var(--ns-muted);margin-bottom:8px;letter-spacing:.2px}
+input,select,textarea{width:100%;min-width:0;font:inherit;font-size:15px;color:var(--ns-ink);background:var(--ns-bg);
+ border:0;border-radius:16px;padding:13px 16px;box-shadow:var(--sink-sm);transition:box-shadow .2s,color .2s}
+textarea{display:block;resize:vertical;line-height:1.55}
+input::placeholder,textarea::placeholder{color:var(--ns-faint)}
+input:focus,select:focus,textarea:focus{outline:none;box-shadow:var(--sink-sm),0 0 0 2px var(--ns-blue)}
+input[readonly]{color:var(--ns-blue-d);font-weight:800}
+input:disabled{color:var(--ns-faint);cursor:not-allowed;opacity:.75}
+input[type=color]{height:48px;padding:6px;cursor:pointer}
+select{-webkit-appearance:none;appearance:none;padding-right:42px;cursor:pointer;
+ background-image:var(--ui-ic-select);background-repeat:no-repeat;background-position:right 15px center;background-size:16px}
+.column-row select{padding-right:28px;background-position:right 9px center;background-size:14px}
+.column-row input,.column-row select{border-radius:12px;font-size:14px;padding:9px 10px}
+
+input[type=checkbox]{width:20px!important;height:20px;padding:0;margin:0;flex:none;accent-color:var(--ns-blue);border-radius:6px;cursor:pointer;box-shadow:none}
+input[type=checkbox]:focus{box-shadow:none}
+input[type=checkbox]:focus-visible{outline:2px solid var(--ns-blue);outline-offset:2px}
+label:has(>input[type=checkbox]){display:flex;align-items:center;gap:12px;font-size:13.5px;font-weight:700;color:var(--ns-muted);cursor:pointer;
+ background:var(--ns-bg);border:0;border-radius:16px;padding:13px 16px;margin-bottom:8px;box-shadow:var(--raise-xs);transition:box-shadow .2s,color .2s}
+label:has(>input[type=checkbox]:checked){box-shadow:var(--sink-sm);color:var(--ns-blue-d)}
+
+/* ---------- Tombol (timbul, ditekan = tenggelam) ---------- */
+button{font-family:inherit;display:inline-flex;align-items:center;justify-content:center;gap:9px;border:0;border-radius:16px;
+ padding:13px 20px;font-weight:700;font-size:14px;line-height:1.2;color:#fff;cursor:pointer;background:var(--ns-blue);
+ box-shadow:var(--raise-sm);transition:box-shadow .18s,color .18s,background .18s,transform .18s;-webkit-tap-highlight-color:transparent}
+button:hover{background:#3a79ef;transform:translateY(-1px)}
+button:active{transform:none;box-shadow:inset 3px 3px 7px rgba(10,40,110,.45),inset -3px -3px 7px rgba(120,170,255,.45)}
+button:focus-visible{outline:2px solid var(--ns-blue-d);outline-offset:3px}
+button:disabled{opacity:.6;cursor:not-allowed;transform:none;box-shadow:var(--sink-sm)}
+button.secondary{background:var(--ns-bg);color:var(--ns-blue-d)}
+button.secondary:hover{background:var(--ns-bg);color:var(--ns-blue)}
+button.secondary:active{box-shadow:var(--sink-sm)}
+button.danger{background:var(--ns-bg);color:var(--ns-muted);box-shadow:var(--raise-xs)}
+button.danger:hover{background:var(--ns-bg);color:var(--ns-blue-d)}
+button.danger:active{box-shadow:var(--sink-sm)}
+.column-row button{padding:9px 12px;font-size:13px;border-radius:12px}
+.itemtop button{padding:8px 14px;font-size:12.5px;border-radius:12px}
+
+#export::before,#invExport::before{content:"";width:17px;height:17px;flex:none;background:currentColor;
+ -webkit-mask:var(--ui-ic-download) center/contain no-repeat;mask:var(--ui-ic-download) center/contain no-repeat}
+#export:disabled::before,#invExport:disabled::before{-webkit-mask-image:var(--ui-ic-spinner);mask-image:var(--ui-ic-spinner);animation:uiSpin .8s linear infinite}
+@keyframes uiSpin{to{transform:rotate(360deg)}}
+
+/* Tombol fitur utama: surat penawaran -> faktur pembelian */
+#createPurchaseFromQuote{background:var(--ns-blue);color:#fff;box-shadow:var(--raise-sm)}
+#createPurchaseFromQuote:hover{background:#3a79ef;color:#fff}
+#createPurchaseFromQuote::after{content:"";width:17px;height:17px;flex:none;background:currentColor;
+ -webkit-mask:var(--ui-ic-arrow) center/contain no-repeat;mask:var(--ui-ic-arrow) center/contain no-repeat;transition:transform .18s}
+#createPurchaseFromQuote:hover::after{transform:translateX(3px)}
+
+.actions{gap:14px;margin-top:22px}
+.actions+.actions{padding-top:22px;margin-top:22px;border-top:2px solid rgba(188,197,216,.45)}
+.flow-hint{flex-basis:100%;margin:0;padding:13px 16px;border-radius:16px;background:var(--ns-bg);box-shadow:var(--sink-sm);color:var(--ns-blue-d);font-weight:600}
+
+/* ---------- Kartu barang ---------- */
+.items{gap:18px}
+.item{position:relative;background:var(--ns-bg);border:0;border-radius:24px;padding:20px 20px 20px 26px;box-shadow:var(--raise-sm)}
+.item::before{content:"";position:absolute;left:11px;top:22px;bottom:22px;width:4px;border-radius:4px;background:var(--ns-blue)}
+.itemtop{margin-bottom:14px;color:var(--ns-ink);font-size:14px}
+.column-row{background:var(--ns-bg);border:0;border-radius:18px;padding:10px;box-shadow:var(--raise-xs)}
+.column-tools{gap:14px}
+#items:empty::before,#invoiceItems:empty::before{display:block;text-align:center;padding:28px 18px;border-radius:22px;
+ color:var(--ns-muted);background:var(--ns-bg);box-shadow:var(--sink-sm);font-size:14px}
+#items:empty::before{content:"Belum ada barang. Tekan \201C＋ Tambah barang\201D atau \201CMuat contoh barang\201D."}
+#invoiceItems:empty::before{content:"Belum ada barang. Tekan \201C＋ Tambah barang\201D untuk mulai."}
+.items>p.small{margin:0;text-align:center;padding:20px;border-radius:20px;background:var(--ns-bg);box-shadow:var(--sink-sm)}
+
+/* ---------- Pengaturan kolom (details) ---------- */
+details.adv{margin:0 0 20px;padding:0 20px;border:0;border-radius:24px;background:var(--ns-bg);box-shadow:var(--raise-sm);overflow:hidden}
+details.adv[open]{padding-bottom:22px;box-shadow:var(--sink)}
+details.adv summary{list-style:none;display:flex;align-items:center;gap:10px;margin:0 -20px;padding:17px 20px;font-weight:800;font-size:14.5px;
+ color:var(--ns-ink);cursor:pointer;user-select:none;transition:color .15s}
+details.adv summary::-webkit-details-marker{display:none}
+details.adv summary:hover{color:var(--ns-blue-d)}
+details.adv summary::before{content:"";width:18px;height:18px;flex:none;background:var(--ns-blue);transition:transform .2s;
+ -webkit-mask:var(--ui-ic-chevron) center/contain no-repeat;mask:var(--ui-ic-chevron) center/contain no-repeat}
+details.adv[open] summary::before{transform:rotate(90deg)}
+details.adv[open] summary{margin-bottom:10px}
+
+/* ---------- Total ---------- */
+.totalbox{margin-top:22px;padding:22px 24px;border:0;border-radius:24px;color:var(--ns-muted);font-size:14px;background:var(--ns-bg);box-shadow:var(--sink)}
+.totalbox b{color:var(--ns-ink)}
+.totalbox strong{font-size:27px;font-weight:800;letter-spacing:.2px;white-space:nowrap;color:var(--ns-blue-d)}
+
+/* ---------- Riwayat ---------- */
+.history-panel{margin-top:26px;padding:22px;border:0;border-radius:26px;background:var(--ns-bg);box-shadow:var(--sink)}
+.hist-title{display:flex;align-items:center;gap:10px;margin:0 0 8px;font-size:16px;font-weight:800;color:var(--ns-ink)}
+.hist-title svg{width:19px;height:19px;flex:none;color:var(--ns-blue)}
+
+/* ---------- Status ---------- */
+#status:empty,#invStatus:empty{display:none}
+#status:not(:empty),#invStatus:not(:empty){display:flex;align-items:center;gap:10px;margin-top:20px;padding:13px 18px;border-radius:18px;
+ background:var(--ns-bg);box-shadow:var(--sink-sm);color:var(--ns-blue-d);font-size:13px;font-weight:700;animation:uiFade .3s ease}
+#status:not(:empty)::before,#invStatus:not(:empty)::before{content:"";width:18px;height:18px;flex:none;background:currentColor;
+ -webkit-mask:var(--ui-ic-info) center/contain no-repeat;mask:var(--ui-ic-info) center/contain no-repeat}
+@keyframes uiFade{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+
+/* ---------- Area pratinjau (hanya pembungkus, bukan surat/faktur) ---------- */
+.preview-wrap{padding:26px;border-radius:26px;border:0;background:var(--ns-bg);box-shadow:var(--sink)}
+.preview-wrap::-webkit-scrollbar{height:12px}
+.preview-wrap::-webkit-scrollbar-track{background:transparent}
+.preview-wrap::-webkit-scrollbar-thumb{background:var(--ns-dark);border-radius:999px;border:3px solid var(--ns-bg)}
+
+/* ---------- Animasi masuk halaman ---------- */
+@keyframes uiRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.app-page:not([hidden])>.panel:not(.preview-section){animation:uiRise .45s cubic-bezier(.2,.7,.2,1) backwards}
+.app-page>.panel:nth-child(2){animation-delay:.06s!important}
+.app-page>.panel:nth-child(3){animation-delay:.12s!important}
+
+/* ---------- Ponsel ---------- */
+@media(max-width:650px){
+ .app{padding:14px 12px 44px}
+ .app-header{padding:18px;border-radius:26px;margin-bottom:20px}
+ .app-header h1{font-size:22px}
+ .logo-mark{width:48px;height:48px;padding:13px 0}
+ .panel{padding:20px 16px;border-radius:26px;margin-bottom:20px}
+ .sec-title{font-size:16.5px;gap:12px}
+ input,select,textarea{font-size:16px}
+ .main-nav .nav-btn{justify-content:center;padding:12px 8px;font-size:13.5px}
+ .actions button{flex:1 1 auto}
+ .totalbox strong{font-size:24px}
+ .preview-wrap{padding:12px;border-radius:22px}
+ .live-chip{font-size:10.5px;padding:6px 10px}
+ .item{padding:18px 14px 18px 22px}
+}
+
+/* ---------- Menu bawah + halaman Riwayat ---------- */
+.app{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+.bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;justify-content:center;gap:8px;
+ padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:var(--ns-bg);border-radius:26px 26px 0 0;
+ box-shadow:0 -6px 18px rgba(188,197,216,.75),0 -2px 0 rgba(255,255,255,.7)}
+.bottom-nav .nav-btn{flex:1 1 0;max-width:220px;display:flex;flex-direction:column;align-items:center;gap:4px;
+ background:transparent;color:var(--ns-muted);border:0;border-radius:18px;padding:9px 6px;font-size:12px;font-weight:700;box-shadow:none;transform:none}
+.bottom-nav .nav-btn svg{width:22px;height:22px;flex:none}
+.bottom-nav .nav-btn:hover{background:transparent;color:var(--ns-blue-d);transform:none;box-shadow:none}
+.bottom-nav .nav-btn.active{background:var(--ns-bg);color:var(--ns-blue);box-shadow:var(--sink-sm)}
+.seg{display:flex;gap:6px;padding:6px;border-radius:20px;background:var(--ns-bg);box-shadow:var(--sink-sm);margin-bottom:6px}
+.seg-btn{flex:1;background:transparent;color:var(--ns-muted);border:0;border-radius:15px;padding:11px 10px;font-weight:700;box-shadow:none;transform:none}
+.seg-btn:hover{background:transparent;color:var(--ns-blue-d);transform:none;box-shadow:none}
+.seg-btn.active{background:var(--ns-bg);color:var(--ns-blue);box-shadow:var(--raise-xs)}
+@media print{.bottom-nav{display:none!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media print{body{background:#fff!important}}
 </style>
 </head>
 <body>
 <div class="app">
   <header class="app-header">
-    <div><h1>ILHAM AUDIO</h1><p class="sub">Administrasi usaha audio</p></div>
-    <nav class="main-nav" aria-label="Menu aplikasi">
-      <button type="button" class="nav-btn active" data-page="quotation">Surat Penawaran</button>
-      <button type="button" class="nav-btn" data-page="purchase">Faktur Pembelian</button>
-    </nav>
+    <div class="brand-block"><div class="logo-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div><h1>ILHAM AUDIO</h1><p class="sub">Administrasi usaha audio</p></div></div>
   </header>
   <main id="quotationPage" class="app-page">
 
   <section class="panel">
-    <h2 style="font-size:18px;margin:0 0 12px">Data surat</h2>
+    <h2 class="sec-title"><span class="sec-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></span><span>Data surat</span></h2>
     <div class="fields">
       <div><label for="date">Tanggal</label><input id="date" type="date"></div>
       <div><label for="customer">Pelanggan</label><input id="customer" value="Pelanggan Umum"></div>
@@ -126,9 +336,9 @@ button.danger{background:#fff;color:#8b1111;border-color:#c99}
   </section>
 
   <section class="panel">
-    <h2 style="font-size:18px;margin:0 0 12px">Daftar barang</h2>
-    <details style="margin:0 0 12px;border:1px solid #ddd;border-radius:9px;padding:10px">
-      <summary style="font-weight:700;cursor:pointer">Atur kolom tabel (tambah, hapus, ubah nama, urutkan)</summary>
+    <h2 class="sec-title"><span class="sec-ico cyan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8M12 13v8"/></svg></span><span>Daftar barang</span></h2>
+    <details class="adv">
+      <summary>Atur kolom tabel (tambah, hapus, ubah nama, urutkan)</summary>
       <p class="small">Kolom inti seperti Nama Barang, Jumlah, Harga Satuan, dan Total Harga terhubung dengan perhitungan. Kolom tambahan bisa diisi sendiri untuk setiap barang.</p>
       <div id="columnTools" class="column-tools"></div>
       <div class="actions"><button type="button" class="secondary" id="addColumn">＋ Tambah kolom</button></div>
@@ -161,20 +371,16 @@ button.danger{background:#fff;color:#8b1111;border-color:#c99}
     <div class="actions">
       <button type="button" id="saveHistory">Simpan nota ke riwayat</button>
       <button type="button" id="createPurchaseFromQuote" class="secondary">Buat Faktur Pembelian dari Surat Ini</button>
+      <p class="small flow-hint">Barang pada surat ini disalin otomatis ke faktur pembelian terpisah. Tinggal lengkapi data supplier.</p>
     </div>
     <div class="actions">
       <button type="button" class="secondary" id="toggleQuoteHistory">Lihat riwayat surat penawaran</button>
     </div>
-    <section id="quoteHistoryPanel" hidden style="margin-top:16px;border-top:1px solid #ddd;padding-top:14px">
-      <h3 style="font-size:16px;margin:0 0 8px">Riwayat surat penawaran</h3>
-      <p class="small">Riwayat hanya muncul saat tombol dibuka. Data tersimpan di browser perangkat ini.</p>
-      <div id="historyList" class="items"></div>
-    </section>
     <div id="status" role="status"></div>
   </section>
 
   <section class="panel preview-section">
-    <h2 style="font-size:18px;margin:0 0 12px">Pratinjau surat</h2>
+    <h2 class="sec-title"><span class="sec-ico green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><span>Pratinjau surat</span><span class="live-chip">Pratinjau langsung</span></h2>
     <div class="preview-wrap">
       <article id="letter">
         <div class="letterhead">
@@ -205,7 +411,7 @@ button.danger{background:#fff;color:#8b1111;border-color:#c99}
 
   <main id="purchasePage" class="app-page" hidden>
     <section class="panel">
-      <h2 style="font-size:18px;margin:0 0 12px">Data faktur pembelian</h2>
+      <h2 class="sec-title"><span class="sec-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></span><span>Data faktur pembelian</span></h2>
       <div class="fields">
         <div><label for="invNumber">Nomor Faktur</label><input id="invNumber" value="FB-0001"></div>
         <div><label for="invDate">Tanggal</label><input id="invDate" type="date"></div>
@@ -221,7 +427,7 @@ button.danger{background:#fff;color:#8b1111;border-color:#c99}
       </div>
     </section>
     <section class="panel">
-      <h2 style="font-size:18px;margin:0 0 12px">Atur kolom dan rincian faktur</h2>
+      <h2 class="sec-title"><span class="sec-ico amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h8M18 6h2M4 12h2M12 12h8M4 18h10M20 18h0"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg></span><span>Atur kolom dan rincian faktur</span></h2>
       <p class="small">Hilangkan centang untuk menghapus bagian dari formulir dan hasil faktur. Nama rincian juga bisa diganti.</p>
       <div class="fields">
         <div><label><input type="checkbox" id="showInvCode" checked style="width:auto"> Tampilkan kolom Kode Barang</label></div>
@@ -238,21 +444,7 @@ button.danger{background:#fff;color:#8b1111;border-color:#c99}
       </div>
     </section>
     <section class="panel">
-      <h2 style="font-size:18px;margin:0 0 8px">Baca struk dengan AI/OCR</h2>
-      <p class="small">Pilih foto dari galeri atau ambil foto langsung dengan kamera. Sistem akan mencoba membaca teks struk, lalu mengisi data yang berhasil dikenali. Periksa hasilnya sebelum disimpan.</p>
-      <div class="actions">
-        <label class="button secondary" for="receiptGallery" style="display:inline-flex;align-items:center;justify-content:center;cursor:pointer">Pilih dari galeri</label>
-        <label class="button" for="receiptCamera" style="display:inline-flex;align-items:center;justify-content:center;cursor:pointer">Ambil foto</label>
-      </div>
-      <input id="receiptGallery" type="file" accept="image/*" multiple hidden>
-      <input id="receiptCamera" type="file" accept="image/*" capture="environment" hidden>
-      <div id="receiptPreview" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"></div>
-      <div class="actions" style="margin-top:10px"><button type="button" id="readReceipt" disabled>Baca struk</button><button type="button" class="secondary" id="clearReceipt">Hapus foto</button></div>
-      <p id="receiptStatus" class="small" role="status">Belum ada foto struk dipilih.</p>
-      <details><summary class="small">Teks hasil pembacaan (bisa diperiksa)</summary><textarea id="receiptText" rows="6" placeholder="Hasil OCR akan muncul di sini. Jika ada tulisan yang salah, koreksi sebelum menerapkan." style="width:100%;margin-top:8px"></textarea><div class="actions"><button type="button" class="secondary" id="applyReceiptText">Terapkan ke faktur</button></div></details>
-    </section>
-    <section class="panel">
-      <h2 style="font-size:18px;margin:0 0 12px">Daftar barang pembelian</h2>
+      <h2 class="sec-title"><span class="sec-ico cyan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8M12 13v8"/></svg></span><span>Daftar barang pembelian</span></h2>
       <p class="small">Ubah langsung kolom pada formulir setiap barang. Tambahkan atau hapus barang sesuai kebutuhan.</p>
       <div id="invoiceItems" class="items"></div>
       <div class="actions"><button type="button" class="secondary" id="invAddItem">＋ Tambah barang</button></div>
@@ -275,15 +467,10 @@ button.danger{background:#fff;color:#8b1111;border-color:#c99}
         <button type="button" class="secondary" id="invNew">＋ Faktur baru</button>
         <button type="button" class="secondary" id="toggleInvoiceHistory">Riwayat faktur</button>
       </div>
-      <section id="invoiceHistoryPanel" hidden style="margin-top:16px;border-top:1px solid #ddd;padding-top:14px">
-        <h3 style="font-size:16px;margin:0 0 8px">Riwayat faktur pembelian</h3>
-        <p class="small">Riwayat disimpan di perangkat ini dan hanya ditampilkan saat tombol dibuka.</p>
-        <div id="invoiceHistoryList" class="items"></div>
-      </section>
       <div id="invStatus" class="small" role="status"></div>
     </section>
     <section class="panel preview-section">
-      <h2 style="font-size:18px;margin:0 0 12px">Pratinjau faktur pembelian</h2>
+      <h2 class="sec-title"><span class="sec-ico green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><span>Pratinjau faktur pembelian</span><span class="live-chip">Pratinjau langsung</span></h2>
       <div class="preview-wrap">
         <article id="purchaseLetter" class="purchase-letter">
           <div class="purchase-top"><h2>FAKTUR PEMBELIAN</h2><strong id="pvInvBrandName">ILHAM AUDIO</strong></div>
@@ -326,7 +513,35 @@ button.danger{background:#fff;color:#8b1111;border-color:#c99}
       </div>
     </section>
   </main>
+
+  <main id="historyPage" class="app-page" hidden>
+    <section class="panel">
+      <h2 class="sec-title"><span class="sec-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span>Riwayat</span></h2>
+      <div class="seg" role="group" aria-label="Jenis riwayat">
+        <button type="button" class="seg-btn active" data-seg="quote" aria-pressed="true">Invoice</button>
+        <button type="button" class="seg-btn" data-seg="invoice" aria-pressed="false">Faktur</button>
+      </div>
+
+    <section id="quoteHistoryPanel" class="history-panel">
+      <h3 class="hist-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Riwayat surat penawaran</h3>
+      <p class="small">Data tersimpan di browser perangkat ini.</p>
+      <div id="historyList" class="items"></div>
+    </section>
+
+      <section id="invoiceHistoryPanel" class="history-panel" hidden>
+        <h3 class="hist-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Riwayat faktur pembelian</h3>
+        <p class="small">Data tersimpan di browser perangkat ini.</p>
+        <div id="invoiceHistoryList" class="items"></div>
+      </section>
+    </section>
+  </main>
 </div>
+
+<nav class="bottom-nav" aria-label="Menu bawah">
+  <button type="button" class="nav-btn active" data-page="quotation" aria-label="Invoice (surat penawaran)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg><span>Invoice</span></button>
+  <button type="button" class="nav-btn" data-page="purchase" aria-label="Faktur pembelian"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><span>Faktur</span></button>
+  <button type="button" class="nav-btn" data-page="history" aria-label="Riwayat invoice dan faktur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Riwayat</span></button>
+</nav>
 <script>
 const $ = id => document.getElementById(id);
 const fmt = n => 'Rp ' + Math.round(Number(n)||0).toLocaleString('id-ID');
@@ -650,12 +865,22 @@ if ("serviceWorker" in navigator) { window.addEventListener("load", () => naviga
 <script>
 
 // Navigasi halaman aplikasi
-document.querySelectorAll('.nav-btn').forEach(btn=>btn.addEventListener('click',()=>{
-  document.querySelectorAll('.nav-btn').forEach(x=>x.classList.toggle('active',x===btn));
-  $('quotationPage').hidden=btn.dataset.page!=='quotation';
-  $('purchasePage').hidden=btn.dataset.page!=='purchase';
+function showHistSeg(seg){
+  $('quoteHistoryPanel').hidden=seg!=='quote';
+  $('invoiceHistoryPanel').hidden=seg!=='invoice';
+  document.querySelectorAll('.seg-btn').forEach(b=>{const on=b.dataset.seg===seg;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on);});
+}
+function goPage(page,seg){
+  document.querySelectorAll('.bottom-nav .nav-btn').forEach(x=>{const on=x.dataset.page===page;x.classList.toggle('active',on);if(on)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current');});
+  $('quotationPage').hidden=page!=='quotation';
+  $('purchasePage').hidden=page!=='purchase';
+  $('historyPage').hidden=page!=='history';
+  if(page==='history'){renderHistory();renderInvoiceHistory();if(seg)showHistSeg(seg);}
   window.scrollTo({top:0,behavior:'smooth'});
-}));
+}
+document.querySelectorAll('.bottom-nav .nav-btn').forEach(btn=>btn.addEventListener('click',()=>goPage(btn.dataset.page)));
+document.querySelectorAll('.seg-btn').forEach(b=>b.addEventListener('click',()=>showHistSeg(b.dataset.seg)));
+showHistSeg('quote');
 // Tanggal surat baru mengikuti tanggal perangkat, tetapi tetap dapat diedit.
 function localISODate(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
 if(!$('date').value)$('date').value=localISODate();
@@ -763,17 +988,14 @@ $('createPurchaseFromQuote').onclick=()=>{
   $('invShipping').value='0';$('invPaid').value='0';$('invManualSubtotal').value='';$('useInvManualSubtotal').checked=false;
   applyInvoiceDisplaySettings({...invDisplayDefaults,showInvDiscount:false});
   document.querySelectorAll('.nav-btn').forEach(x=>x.classList.toggle('active',x.dataset.page==='purchase'));
-  $('quotationPage').hidden=true;$('purchasePage').hidden=false;
+  $('quotationPage').hidden=true;$('historyPage').hidden=true;$('purchasePage').hidden=false;
   $('invStatus').textContent='Faktur baru dibuat dari data surat. Lengkapi supplier dan atur kolom yang ingin ditampilkan.';
   renderInvoiceInputs();updateInvoicePreview();window.scrollTo({top:0,behavior:'smooth'});
 };
 renderInvoiceInputs();updateInvoicePreview();
 
 // Riwayat surat penawaran disembunyikan sampai tombol ditekan.
-$('toggleQuoteHistory').onclick=()=>{
-  const panel=$('quoteHistoryPanel');panel.hidden=!panel.hidden;
-  $('toggleQuoteHistory').textContent=panel.hidden?'Lihat riwayat surat penawaran':'Tutup riwayat surat penawaran';
-};
+$('toggleQuoteHistory').onclick=()=>goPage('history','quote');
 
 // Riwayat faktur pembelian, termasuk nomor PO, disimpan terpisah.
 const INVOICE_HISTORY_KEY='ilhamAudioPurchaseHistory';
@@ -807,11 +1029,7 @@ function openInvoiceHistory(index){
   $('invStatus').textContent='Faktur dari riwayat berhasil dibuka.';
   window.scrollTo({top:0,behavior:'smooth'});
 }
-$('toggleInvoiceHistory').onclick=()=>{
-  const panel=$('invoiceHistoryPanel');panel.hidden=!panel.hidden;
-  $('toggleInvoiceHistory').textContent=panel.hidden?'Riwayat faktur':'Tutup riwayat faktur';
-  if(!panel.hidden)renderInvoiceHistory();
-};
+$('toggleInvoiceHistory').onclick=()=>goPage('history','invoice');
 $('invSaveHistory').onclick=saveInvoiceHistory;
 $('invoiceHistoryList').addEventListener('click',e=>{
   const open=e.target.closest('[data-inv-history-open]');
@@ -829,64 +1047,9 @@ $('invNew').onclick=()=>{
   applyInvoiceDisplaySettings({});$('invStatus').textContent='Faktur baru dibuat dengan nomor otomatis.';
 };
 renderInvoiceHistory();
+$('historyList').addEventListener('click',e=>{if(e.target.closest('[data-open-history]'))goPage('quotation');});
+$('invoiceHistoryList').addEventListener('click',e=>{if(e.target.closest('[data-inv-history-open]'))goPage('purchase');});
 
-</script>
-
-<script>
-// Pemilih foto galeri dan kamera + OCR lokal berbasis Tesseract.js (memerlukan internet saat pertama kali).
-(()=>{
- const $r=id=>document.getElementById(id); let receiptFiles=[];
- function setFiles(files){
-   receiptFiles=Array.from(files||[]).filter(f=>f.type.startsWith('image/'));
-   const wrap=$r('receiptPreview');wrap.innerHTML='';
-   receiptFiles.forEach(file=>{const url=URL.createObjectURL(file);const img=document.createElement('img');img.src=url;img.alt='Foto struk';img.style.cssText='width:112px;height:145px;object-fit:contain;border:1px solid #ddd;border-radius:8px;background:#fff';wrap.appendChild(img);});
-   $r('readReceipt').disabled=!receiptFiles.length;
-   $r('receiptStatus').textContent=receiptFiles.length?`${receiptFiles.length} foto dipilih. Tekan Baca struk.`:'Belum ada foto struk dipilih.';
- }
- $r('receiptGallery').addEventListener('change',e=>setFiles(e.target.files));
- $r('receiptCamera').addEventListener('change',e=>setFiles(e.target.files));
- $r('clearReceipt').addEventListener('click',()=>{receiptFiles=[];$r('receiptGallery').value='';$r('receiptCamera').value='';$r('receiptPreview').innerHTML='';$r('receiptText').value='';$r('readReceipt').disabled=true;$r('receiptStatus').textContent='Foto dihapus.';});
- async function loadOCR(){
-   if(window.Tesseract)return;
-   await new Promise((resolve,reject)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';sc.onload=resolve;sc.onerror=()=>reject(new Error('Gagal memuat mesin pembaca. Periksa koneksi internet.'));document.head.appendChild(sc);});
- }
- $r('readReceipt').addEventListener('click',async()=>{
-   const btn=$r('readReceipt');btn.disabled=true;
-   try{
-     await loadOCR();let all=[];
-     for(let i=0;i<receiptFiles.length;i++){
-       $r('receiptStatus').textContent=`Membaca foto ${i+1} dari ${receiptFiles.length}…`;
-       const result=await Tesseract.recognize(receiptFiles[i],'ind+eng',{logger:m=>{if(m.status==='recognizing text')$r('receiptStatus').textContent=`Membaca foto ${i+1}: ${Math.round((m.progress||0)*100)}%`; }});
-       all.push(result.data.text||'');
-     }
-     $r('receiptText').value=all.join('\\n\\n--- FOTO BERIKUTNYA ---\\n\\n');
-     $r('receiptStatus').textContent='Pembacaan selesai. Periksa teksnya, lalu tekan Terapkan ke faktur.';
-   }catch(err){$r('receiptStatus').textContent=err.message||'Foto gagal dibaca.';}
-   finally{btn.disabled=!receiptFiles.length;}
- });
- function parseReceipt(text){
-   const lines=text.split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean);
-   const money=s=>{const m=s.match(/(?:Rp\\s*)?([\\d][\\d.,]*)\\s*$/i);if(!m)return null;let v=m[1].replace(/[^\\d]/g,'');return v?Number(v):null;};
-   const parsed=[];
-   for(const line of lines){
-     const price=money(line);if(price===null)continue;
-     let left=line.replace(/(?:Rp\\s*)?[\\d][\\d.,]*\\s*$/i,'').trim().replace(/[|:=-]+$/,'').trim();
-     if(!left||/total|subtotal|diskon|tunai|kembali|pajak|ppn|terima kasih|cash/i.test(left))continue;
-     let qty=1,unit='pcs',name=left;
-     const q=left.match(/^(.*?)\\s+(\\d+(?:[.,]\\d+)?)\\s*(pcs|pc|buah|unit|kg|meter|m|roll|box|set)\\s*(?:x|@)?\\s*$/i);
-     if(q){name=q[1].trim();qty=Number(q[2].replace(',','.'));unit=q[3];}
-     parsed.push({description:name,qty:String(qty),unit,price:String(price),discount:'0',tax:'0',code:''});
-   }
-   return {lines,parsed};
- }
- $r('applyReceiptText').addEventListener('click',()=>{
-   const raw=$r('receiptText').value.trim();if(!raw){$r('receiptStatus').textContent='Belum ada teks untuk diterapkan.';return;}
-   const {lines,parsed}=parseReceipt(raw);
-   if(lines.length){const supplier=lines.find(x=>x.length>2&&!/struk|nota|invoice|faktur|tanggal|kasir|alamat|telp/i.test(x));if(supplier&&!document.getElementById('invVendor').value.trim())document.getElementById('invVendor').value=supplier.slice(0,80);}
-   if(parsed.length){invoiceItems=parsed;renderInvoiceInputs();updateInvoicePreview();$r('receiptStatus').textContent=`${parsed.length} baris barang dicoba dimasukkan. Cocokkan nama, jumlah, dan harga dengan foto struk.`;}
-   else {$r('receiptStatus').textContent='Teks terbaca, tetapi baris barang belum dikenali otomatis. Silakan salin/periksa teks dan isi barang secara manual.';}
- });
-})();
 </script>
 </body>
 </html>
