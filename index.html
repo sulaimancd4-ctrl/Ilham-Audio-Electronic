@@ -316,6 +316,14 @@ details.adv[open] summary{margin-bottom:10px}
 .seg-btn:hover{background:transparent;color:var(--ns-blue-d);transform:none;box-shadow:none}
 .seg-btn.active{background:var(--ns-bg);color:var(--ns-blue);box-shadow:var(--raise-xs)}
 @media print{.bottom-nav,.theme-toggle{display:none!important}}
+/* ---------- Daftar barang faktur: otomatis turun baris di layar sempit ---------- */
+.invoice-item-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,128px),1fr))!important;gap:10px 12px}
+.invoice-item-grid>div{min-width:0}
+.invoice-item-grid .wide{grid-column:1/-1}
+.invoice-item-grid input,.invoice-item-grid select{width:100%;min-width:0;box-sizing:border-box}
+#invoiceItems,#invoiceItems .item,.panel{min-width:0;max-width:100%}
+@media(max-width:480px){.invoice-item-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+
 /* ---------- Tema gelap / terang ---------- */
 .theme-toggle{position:relative;z-index:2;width:48px;height:48px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;flex:none;
  background:var(--ns-bg);color:var(--ns-blue);box-shadow:var(--raise-xs);transform:none}
@@ -954,8 +962,8 @@ function renderInvoiceInputs(){
   const card=document.createElement('div');card.className='item';
   card.innerHTML=`<div class="itemtop"><span>Barang ${i+1}</span><button type="button" class="danger" data-inv-remove="${i}">Hapus</button></div>
   <div class="invoice-item-grid">
-   ${$('showInvCode').checked?`<div><label>Kode Barang</label><input data-inv-i="${i}" data-inv-k="code" value="${escapeHtml(x.code||'')}" placeholder="Kode"></div>`:''}
-   ${$('showInvDescription').checked?`<div><label>Deskripsi</label><input data-inv-i="${i}" data-inv-k="description" value="${escapeHtml(x.description)}" placeholder="Nama barang"></div>`:''}
+   ${$('showInvCode').checked?`<div class="wide"><label>Kode Barang</label><input data-inv-i="${i}" data-inv-k="code" value="${escapeHtml(x.code||'')}" placeholder="Kode"></div>`:''}
+   ${$('showInvDescription').checked?`<div class="wide"><label>Deskripsi</label><input data-inv-i="${i}" data-inv-k="description" value="${escapeHtml(x.description)}" placeholder="Nama barang"></div>`:''}
    ${$('showInvQty').checked?`<div><label>Jumlah</label><input type="number" min="0" step="any" data-inv-i="${i}" data-inv-k="qty" value="${escapeHtml(x.qty)}"></div>`:''}
    ${$('showInvUnit').checked?`<div><label>Unit / Satuan</label><input data-inv-i="${i}" data-inv-k="unit" value="${escapeHtml(x.unit||'')}" placeholder="Contoh: pcs, unit, set"></div>`:''}
    ${$('showInvPrice').checked?`<div><label>Harga @ (Rp)</label><input type="number" min="0" data-inv-i="${i}" data-inv-k="price" value="${escapeHtml(x.price)}"></div>`:''}
